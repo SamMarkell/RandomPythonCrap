@@ -633,23 +633,94 @@ class PhoneSimulator:
             font=("Arial", 20)
         ).pack(pady=10)
 
-        chat_box = tk.Text(
-            self.root,
-            height=20
+        chat_container = tk.Frame(self.root)
+        chat_container.pack(fill="both", expand=True)
+
+        canvas = tk.Canvas(chat_container)
+        scrollbar = tk.Scrollbar(
+            chat_container,
+            orient="vertical",
+            command=canvas.yview
         )
 
-        chat_box.pack(
+        messages_frame = tk.Frame(canvas)
+
+        for message in self.messages[contact]:
+
+            outer = tk.Frame(messages_frame)
+            outer.pack(fill="x", pady=2)
+
+            if message["sender"] == "You":
+
+                bubble = tk.Label(
+                    outer,
+                    text=f'{message["text"]}\n{message["time"]}',
+                    bg="#007AFF",
+                    fg="white",
+                    padx=12,
+                    pady=8,
+                    justify="left",
+                    wraplength=220
+                )
+
+                bubble.pack(
+                    side="right",
+                    padx=10
+                )
+
+            else:
+
+                bubble = tk.Label(
+                    outer,
+                    text=f'{message["text"]}\n{message["time"]}',
+                    bg="#E5E5EA",
+                    fg="black",
+                    padx=12,
+                    pady=8,
+                    justify="left",
+                    wraplength=220
+                )
+
+                bubble.pack(
+                    side="left",
+                    padx=10
+                )
+        # AUTO SCROLL TO BOTTOM
+        self.root.after(
+            10,
+            lambda: canvas.yview_moveto(1.0)
+        )
+
+
+        messages_frame.bind(
+            "<Configure>",
+            lambda e: canvas.configure(
+                scrollregion=canvas.bbox("all")
+            )
+        )
+
+        canvas.create_window(
+            (0, 0),
+            window=messages_frame,
+            anchor="nw"
+        )
+
+        canvas.configure(
+            yscrollcommand=scrollbar.set
+        )
+
+        canvas.pack(
+            side="left",
             fill="both",
-            expand=True,
-            padx=10
+            expand=True
         )
 
-        chat_box.insert(
-            tk.END,
-            "\n".join(self.messages[contact])
+        scrollbar.pack(
+            side="right",
+            fill="y"
         )
 
-        chat_box.config(state="disabled")
+        #chat_box.config(state="disabled")
 
         message_var = tk.StringVar()
 
@@ -669,9 +740,12 @@ class PhoneSimulator:
 
             timestamp = datetime.now().strftime("%I:%M %p")
 
-            self.messages[contact].append(
-                f"[{timestamp}] You: {text}"
-            )
+            self.messages[contact].append({
+                "sender": "You",
+                "text": text,
+                "time": timestamp
+            })
+
 
             replies = [
                 "Okay!",
@@ -685,9 +759,11 @@ class PhoneSimulator:
 
             reply_timestamp = datetime.now().strftime("%I:%M %p")
 
-            self.messages[contact].append(
-                f"[{reply_timestamp}] {contact}: {random.choice(replies)}"
-            )
+            self.messages[contact].append({
+                "sender": contact,
+                "text": random.choice(replies),
+                "time": datetime.now().strftime("%I:%M %p")
+            })
 
             self.open_conversation(contact)
 
