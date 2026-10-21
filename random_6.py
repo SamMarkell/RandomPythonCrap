@@ -667,8 +667,10 @@ class PhoneSimulator:
             if not text:
                 return
 
+            timestamp = datetime.now().strftime("%I:%M %p")
+
             self.messages[contact].append(
-                f"You: {text}"
+                f"[{timestamp}] You: {text}"
             )
 
             replies = [
@@ -681,8 +683,10 @@ class PhoneSimulator:
 
             import random
 
+            reply_timestamp = datetime.now().strftime("%I:%M %p")
+
             self.messages[contact].append(
-                f"{contact}: {random.choice(replies)}"
+                f"[{reply_timestamp}] {contact}: {random.choice(replies)}"
             )
 
             self.open_conversation(contact)
