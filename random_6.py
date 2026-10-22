@@ -2,9 +2,9 @@ import tkinter as tk
 from tkinter import messagebox
 from datetime import datetime
 import random
+import json
+import os
 
-
-PIN = "1234"
 
 class PhoneSimulator:
     def __init__(self, root):
@@ -14,6 +14,9 @@ class PhoneSimulator:
         self.root.resizable(False, False)
         self.call_history = []
         self.phone_number = "(208) 555-1234"
+        self.pin = "1234"
+        self.load_settings()
+        self.default_bg = self.root.cget("bg")
 
         self.contacts = {
             "Mom": "(208) 555-1001",
@@ -27,13 +30,36 @@ class PhoneSimulator:
             "School": "(208) 555-5000",
             "Gym": "(208) 555-6000",
             "Neighbor": "(208) 555-7000",
-            "Brother": "(208) 555-8000"
+            "Brother": "(208) 555-8000",
+            "Sister": "(208) 555-9000",
+            "Grandma": "(208) 555-1010",
+            "Grandpa": "(208) 555-2020",
+            "Cousin": "(208) 555-3030",
+            "Aunt": "(208) 555-4040",
+            "Uncle": "(208) 555-5050",
+            "The President": "(208) 555-6060",
+            "The Queen": "(208) 555-7070",
+            "The Prime Minister": "(208) 555-8080",
+            "The Mayor": "(208) 555-9090",
+            "The Governor": "(208) 555-1111",
+            "The Senator": "(208) 555-2222",
         }
 
         self.messages = {
             "Mom": [],
             "Dad": [],
-            "Best Friend": []
+            "Best Friend": [],
+            "The President": [],
+            "Work": [],
+            "Doctor": [],
+            "Bank": [],
+            "School": [],
+            "Gym": [],
+            "Neighbor": [],
+            "Brother": [],
+            "Sister": [],
+            "Grandma": [],
+
         }
 
         self.notes_text = ""
@@ -53,6 +79,19 @@ class PhoneSimulator:
 
         frame = tk.Frame(self.root, bg="black")
         frame.pack(fill="both", expand=True)
+
+        def show_lock_screen(self):
+
+            self.root.configure(
+                bg=self.default_bg
+            )
+
+            self.clear_screen()
+
+            frame = tk.Frame(
+                self.root,
+                bg="black"
+            )
 
         tk.Label(
             frame,
@@ -87,7 +126,7 @@ class PhoneSimulator:
 
 
     def unlock(self):
-        if self.pin_entry.get() == PIN:
+        if self.pin_entry.get() == self.pin:
             self.show_home_screen()
         else:
             messagebox.showerror("Error", "Wrong PIN")
@@ -97,14 +136,14 @@ class PhoneSimulator:
     def show_home_screen(self):
         self.clear_screen()
 
-        top = tk.Frame(self.root, bg="#222")
+        top = tk.Frame(self.root, bg="gray")
         top.pack(fill="x")
 
         tk.Label(
             top,
             text=datetime.now().strftime("%H:%M"),
             fg="white",
-            bg="#222",
+            bg="gray",
             font=("Arial", 16)
         ).pack(pady=10)
 
@@ -119,6 +158,20 @@ class PhoneSimulator:
             ("Settings", self.open_settings),
             ("Messages", self.open_messages),
         ]
+
+        tk.Button(
+            self.root,
+            text="⏻ Power Off",
+            bg="red",
+            fg="white",
+            font=("Arial", 12),
+            height=2,
+            command=self.shutdown_phone
+        ).pack(
+            fill="x",
+            padx=10,
+            pady=10
+        )
 
 
         row = 0
@@ -270,6 +323,7 @@ class PhoneSimulator:
     # ---------------- SETTINGS ----------------
 
     def open_settings(self):
+
         self.clear_screen()
         self.add_home_button()
 
@@ -279,35 +333,98 @@ class PhoneSimulator:
             font=("Arial", 24)
         ).pack(pady=20)
 
+        # Current phone number
         tk.Label(
             self.root,
-            text=f"PIN: {PIN}"
+            text=f"Phone Number: {self.phone_number}"
+        ).pack(pady=5)
+
+        # PIN section
+        tk.Label(
+            self.root,
+            text="Change PIN",
+            font=("Arial", 16)
         ).pack(pady=10)
+
+        old_pin_var = tk.StringVar()
+        new_pin_var = tk.StringVar()
 
         tk.Label(
             self.root,
-            text="Python Phone Simulator"
+            text="Current PIN"
         ).pack()
+
+        tk.Entry(
+            self.root,
+            textvariable=old_pin_var,
+            show="*"
+        ).pack(pady=5)
+
+        tk.Label(
+            self.root,
+            text="New PIN"
+        ).pack()
+
+        tk.Entry(
+            self.root,
+            textvariable=new_pin_var,
+            show="*"
+        ).pack(pady=5)
+
+        def save_pin():
+
+            current_pin = old_pin_var.get()
+            new_pin = new_pin_var.get()
+
+            if current_pin != self.pin:
+                messagebox.showerror(
+                    "Error",
+                    "Incorrect current PIN."
+                )
+                return
+
+            if not new_pin.isdigit():
+                messagebox.showerror(
+                    "Error",
+                    "PIN must contain only numbers."
+                )
+                return
+
+            if len(new_pin) < 4:
+                messagebox.showerror(
+                    "Error",
+                    "PIN must be at least 4 digits."
+                )
+                return
+
+            self.pin = new_pin
+            self.save_settings()
+
+            messagebox.showinfo(
+                "Success",
+                "PIN changed successfully."
+            )
+
+        tk.Button(
+            self.root,
+            text="Save PIN",
+            height=2,
+            command=save_pin
+        ).pack(pady=10)
 
         tk.Button(
             self.root,
             text="Lock Phone",
             height=2,
             command=self.show_lock_screen
-        ).pack(pady=20)
+        ).pack(fill="x", padx=10, pady=5)
 
         # tk.Button(
         #     self.root,
         #     text="Home",
-        #     height=3,
+        #     height=2,
         #     command=self.show_home_screen
-        # ).pack(fill="x")
-
-        tk.Label(
-            self.root,
-            text=f"Phone Number: {self.phone_number}",
-            font=("Arial", 12)
-        ).pack(pady=5)
+        # ).pack(fill="x", padx=10, pady=5)
 
     # ---------------- DIALER ----------------
 
@@ -397,6 +514,7 @@ class PhoneSimulator:
     def make_call(self):
 
         number = self.current_number.get()
+        
 
         if not number:
             messagebox.showwarning(
@@ -752,7 +870,21 @@ class PhoneSimulator:
                 "Sounds good.",
                 "I'll call you later.",
                 "Thanks!",
-                "Got it."
+                "Got it.",
+                "See you soon.",
+                "That's interesting.",
+                "I agree.",
+                "No problem.",
+                "Sure thing.",
+                "Absolutely!",
+                "I understand.",
+                "Let's do it.",
+                "I'll think about it.",
+                "Can you explain more?",
+                "What do you mean?",
+                "I don't know.",
+                "That's funny!",
+                "I can't believe it!",
             ]
 
             import random
@@ -771,12 +903,16 @@ class PhoneSimulator:
             self.root,
             text="Send",
             height=2,
+            bg="gray",
+            fg="white",
             command=send_message
         ).pack(fill="x", padx=10)
 
         tk.Button(
             self.root,
             text="Back",
+            bg="gray",
+            fg="white",
             command=self.open_messages
         ).pack(fill="x")
 
@@ -786,11 +922,92 @@ class PhoneSimulator:
             self.root,
             text="⌂ Home",
             height=2,
+            bg="gray",
+            fg="white",
             command=self.show_home_screen
         ).pack(
             side="bottom",
             fill="x"
         )
+
+    def load_settings(self):
+
+        if os.path.exists("settings.json"):
+
+            with open("settings.json", "r") as f:
+                settings = json.load(f)
+
+            self.pin = settings.get("pin", "1234")
+
+        else:
+            self.pin = "1234"
+
+
+    def save_settings(self):
+
+        settings = {
+            "pin": self.pin
+        }
+
+        with open("settings.json", "w") as f:
+            json.dump(settings, f, indent=4)
+
+    def shutdown_phone(self):
+
+        self.clear_screen()
+
+        self.root.configure(bg="black")
+
+        tk.Label(
+            self.root,
+            text="Phone Powered Off",
+            bg="black",
+            fg="white",
+            font=("Arial", 24)
+        ).pack(expand=True)
+
+        tk.Button(
+            self.root,
+            text="⏻ Power On",
+            height=3,
+            command=self.boot_phone
+        ).pack(fill="x", padx=20, pady=10)
+
+        tk.Button(
+            self.root,
+            text="✖ Exit Program",
+            bg="red",
+            fg="white",
+            height=3,
+            command=self.root.destroy
+        ).pack(fill="x", padx=20, pady=10)
+
+    def boot_phone(self):
+
+        self.clear_screen()
+
+        tk.Label(
+            self.root,
+            text="Booting...",
+            font=("Arial", 24),
+            bg="black",
+            fg="white"
+        ).pack(expand=True)
+
+        self.root.after(
+            2000,
+            self.finish_boot
+        )
+
+    def finish_boot(self):
+
+        self.root.configure(
+            bg=self.default_bg
+        )
+
+        self.show_lock_screen()
+
+    
 
 
 
